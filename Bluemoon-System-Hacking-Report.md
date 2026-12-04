@@ -1,5 +1,6 @@
 # 1.0 Introduction
-
+<div align="justify">
+  
 System hacking is a process of identifying and exploiting security weaknesses in a computer system to gain unauthorized access or higher privileges. It involves several stages, including reconnaissance, scanning, gaining access, privilege escalation, maintaining access and covering tracks.
 
 For this practical assignment, the Bluemoon (2021) vulnerable virtual machine was used as the target system. Kali Linux was used as the penetration testing machine to perform security testing and identify vulnerabilities.
@@ -8,8 +9,11 @@ The main purpose of this practical exercise was to understand how attackers disc
 
 All testing was conducted within an isolated VirtualBox Host-Only network to ensure that the activities did not affect external networks or other devices.
 
-## 1.1 Objectives
+</div>
 
+## 1.1 Objectives
+<div align="justify">
+  
 The objectives of this practical exercise are:
 
 1. To set up Kali Linux and the Bluemoon (2021) vulnerable machine using Oracle VirtualBox.
@@ -22,15 +26,18 @@ The objectives of this practical exercise are:
 8. To understand the concepts of maintaining access and covering tracks during system hacking.
 9. To retrieve the User-2 and Root Flags and document the identified vulnerabilities with appropriate security recommendations.
 
+</div>
 
 # 2.0 Lab Environment and Requirements
-
+<div align="justify">
+  
 The practical exercise required two virtual machines: Kali Linux and Bluemoon (2021). Kali Linux was used as the attacker machine to perform penetration testing activities, while Bluemoon was used as the target machine to identify and investigate security vulnerabilities.
 
 Both virtual machines were configured using Oracle VirtualBox. A Host-Only network was selected to allow communication between the attacker and target machines within an isolated virtual network. This setup ensured that the practical activities could be performed safely without affecting external networks or other devices.
 
 ## 2.1 Hardware and Software Requirements
-
+<div align="justify">
+  
 The following table shows the hardware and software components used to prepare the practical environment.
 
 | Component | Description |
@@ -44,6 +51,8 @@ The following table shows the hardware and software components used to prepare t
 | Network address range | 192.168.44.0/24 |
 
 Each component had a specific role in the practical exercise. Windows was used as the host operating system to run Oracle VirtualBox. Oracle VirtualBox allowed both virtual machines to operate on the same physical computer. Kali Linux provided the necessary penetration testing tools, while Bluemoon acted as the vulnerable target for security testing.
+
+</div>
 
 ## 2.2 Downloading the Bluemoon Vulnerable Machine
 
@@ -61,8 +70,11 @@ The downloaded OVA file was required to import the Bluemoon virtual machine into
   <em><strong>Figure 1: Downloading the Bluemoon (2021) Virtual Machine from VulnHub</strong></em>
 </p>
 
-## 2.3 Importing Bluemoon into VirtualBox
+</div>
 
+## 2.3 Importing Bluemoon into VirtualBox
+<div align="justify">
+  
 After downloading the Bluemoon OVA file, Oracle VirtualBox was opened to import the vulnerable virtual machine.
 
 The import process was performed by selecting the downloaded OVA file through the VirtualBox import function. Oracle VirtualBox then read the virtual machine configuration and prepared the Bluemoon machine for use.
@@ -99,9 +111,11 @@ The Kali Linux virtual machine was started, and its terminal was opened to perfo
   <em><strong>Figure 3: Preparing the Kali Linux Virtual Machine</strong></em>
 </p>
 
+</div>
 
 # 3.0 Network Configuration
-
+<div align="justify">
+  
 The Kali Linux and Bluemoon virtual machines were configured to use the same Host-Only network adapter. This network configuration allowed both virtual machines to communicate with each other within an isolated virtual network without exposing the vulnerable target machine directly to the external network.
 
 Kali Linux obtained the IP address `192.168.44.100`, while Bluemoon obtained the IP address `192.168.44.101` through the DHCP service.
@@ -127,8 +141,11 @@ This configuration ensured that both virtual machines were connected to the same
   <em><strong>Figure 4: Configuring the Host-Only Network Adapter</strong></em>
 </p>
 
-## 3.1 Connecting Kali Linux to the Host-Only Network
+</div>
 
+## 3.1 Connecting Kali Linux to the Host-Only Network
+<div align="justify">
+  
 After configuring the Host-Only network, the network adapter of the Kali Linux virtual machine was configured in Oracle VirtualBox.
 
 The network adapter was set to use the Host-Only Adapter and connected to `VirtualBox Host-Only Ethernet Adapter #2`. This allowed Kali Linux to communicate with other virtual machines connected to the same Host-Only network.
@@ -142,8 +159,11 @@ After starting Kali Linux, the terminal was opened to check its assigned IP addr
   <em><strong>Figure 5: Verifying the Kali Linux IP Address</strong></em>
 </p>
 
+</div>
+  
 ## 3.2 Connecting Bluemoon to the Host-Only Network
-
+<div align="justify">
+  
 The same network configuration was applied to the Bluemoon virtual machine through Oracle VirtualBox.
 
 Its network adapter was also configured to use `VirtualBox Host-Only Ethernet Adapter #2`. This ensured that Bluemoon was connected to the same isolated network as Kali Linux.
@@ -158,9 +178,11 @@ After starting the Bluemoon virtual machine, its assigned IP address was checked
   <em><strong>Figure 6: Verifying the Bluemoon IP Address</strong></em>
 </p>
 
+</div>
 
 ## 3.3 Verifying the Network Connection
-
+<div align="justify">
+  
 After configuring both virtual machines, their assigned IP addresses were checked to confirm that they were connected to the same Host-Only network.
 
 The verification results showed that Kali Linux used the IP address `192.168.44.100`, while Bluemoon used `192.168.44.101`. Both IP addresses belonged to the same network address range, `192.168.44.0/24`.
@@ -181,15 +203,20 @@ This configuration allowed Kali Linux to communicate with the Bluemoon target ma
   <em><strong>Figure 7: Verifying the Network Connection</strong></em>
 </p>
 
+</div>
 
 # 4.0 Reconnaissance and Information Gathering
-
+<div align="justify">
+  
 Reconnaissance is the first stage of system hacking. It involves collecting information about the target machine before attempting to gain access. The main objective of this stage was to identify the target's IP address, open ports, running services and possible entry points that could be investigated further.
 
 Several tools and techniques were used during this stage, including Nmap, a web browser, HTTP response header inspection and Gobuster. The information collected helped to identify services and hidden resources available on the Bluemoon target machine.
 
-## 4.1 Identifying Open Ports Using Nmap
+</div>
 
+## 4.1 Identifying Open Ports Using Nmap
+<div align="justify">
+  
 Nmap was used to scan the Bluemoon target machine at IP address `192.168.44.101`. The scan helped identify open ports, running services and their corresponding versions.
 
 The scan results are shown in the following table:
@@ -221,9 +248,11 @@ Based on these findings, further investigation was carried out on each service t
   <em><strong>Figure 8: Identifying Open Ports and Services Using Nmap</strong></em>
 </p>
 
+</div>
 
 ## 4.2 Investigating the HTTP Service
-
+<div align="justify">
+  
 After identifying port 80 as an open HTTP service, the Bluemoon website was accessed using Mozilla Firefox in Kali Linux by entering the URL `http://192.168.44.101`.
 
 The website homepage displayed the message:
@@ -241,9 +270,11 @@ The homepage appeared to be a simple web page without any visible login forms or
   <em><strong>Figure 9: Accessing the Bluemoon Web Serve</strong></em>
 </p>
 
+</div>
 
 ## 4.3 Checking Website Information
-
+<div align="justify">
+  
 The website's HTTP response headers were checked using the Kali Linux terminal. This was done to gather additional information about the web server and identify possible security configuration issues.
 
 The response disclosed information about the web server, including `Apache/2.4.38 (Debian)`. This indicated that the website was running Apache version 2.4.38 on a Debian operating system.
@@ -264,9 +295,11 @@ The information collected was useful for understanding the web server configurat
   <em><strong>Figure 10: Checking the Website Information and HTTP Response Headers</strong></em>
 </p>
 
+</div>
 
 ## 4.4 Directory Enumeration Using Gobuster
-
+<div align="justify">
+  
 Gobuster was used to perform directory enumeration against the Bluemoon web server. The purpose was to discover hidden directories and files that were not directly visible on the website homepage.
 
 During the enumeration process, several paths were tested using a wordlist. The initial attempts did not reveal significant results, so a larger directory wordlist was used for further investigation.
@@ -282,7 +315,10 @@ The discovery of this directory provided another area for investigation because 
   <em><strong>Figure 11: Discovering Hidden Directories Using Gobuster</strong></em>
 </p>
 
+</div>
+
 ## 4.5 Investigating the Hidden Directory
+<div align="justify">
 
 During the directory enumeration process, the hidden directory `/hidden_text` was discovered on the Bluemoon web server.
 
@@ -312,7 +348,10 @@ This finding showed that the hidden maintenance page contained additional inform
   <em><strong>Figure 13: Discovering the QR Code Image</strong></em>
 </p>
 
+</div>
+
 ## 4.6 Extracting FTP Credentials from the QR Code
+<div align="justify">
 
 After scanning the QR code image, a Bash script containing FTP connection information was discovered. The script included a hostname field, a username and a password.
 
@@ -337,14 +376,19 @@ This discovery demonstrated that sensitive login information had been exposed th
   <em><strong>Figure 14: Extracting FTP Credentials from the QR Code</strong></em>
 </p>
 
+</div>
 
 # 5.0 Gaining Access to the Target Machine
+<div align="justify">
 
 After discovering the FTP credentials from the QR code, the FTP service on the Bluemoon target machine was accessed to investigate the available files. Two files, `information.txt` and `p_lists.txt`, were discovered and downloaded for further examination.
 
 The information obtained from these files provided a clue about the Robin account and its password. Hydra was then used to perform a controlled password audit against the SSH service using the supplied password list. The tool successfully identified a valid password, which was then used to establish an SSH connection to the Bluemoon machine.
 
+</div>
+
 ## 5.1 Accessing the FTP Service
+<div align="justify">
 
 After obtaining the FTP credentials from the QR code, the FTP service on the Bluemoon target machine was accessed from Kali Linux using the following command:
 
@@ -365,8 +409,11 @@ The directory contents were then examined using the `ls -la` command. Two files,
   <em><strong>Figure 15: Establishing a Connection to the FTP Server</strong></em>
 </p>
 
-## 5.2 Downloading and Examining information.txt
+</div>
 
+## 5.2 Downloading and Examining information.txt
+<div align="justify">
+  
 The `information.txt` file was downloaded from the FTP server using the following command:
 
 ```bash
@@ -402,8 +449,10 @@ The message suggested that the Robin account might be using a weak password that
   <em><strong>Figure 16: Examining the Contents of information.txt</strong></em>
 </p>
 
-## 5.3 Downloading and Examining p_lists.txt
+</div>
 
+## 5.3 Downloading and Examining p_lists.txt
+<div align="justify">
 The second file, `p_lists.txt`, was downloaded from the FTP server using the following command:
 
 ```bash
@@ -433,8 +482,11 @@ Therefore, the password list was prepared for the next stage of the practical ex
   <em><strong>Figure 17: Examining the Contents of p_lists.txt</strong></em>
 </p>
 
-## 5.4 Password Auditing Using Hydra
+</div>
 
+## 5.4 Password Auditing Using Hydra
+<div align="justify">
+  
 Hydra was used to perform a controlled password audit against the SSH service using the supplied password list. The purpose was to identify whether any of the candidate passwords could successfully authenticate to the Robin account.
 
 The following command was executed in the Kali Linux terminal:
@@ -466,8 +518,10 @@ The following table explains the options used in the Hydra command:
   <em><strong>Figure 18: Identifying Valid SSH Credentials Using Hydra</strong></em>
 </p>
 
+</div>
 
 ## 5.5 Gaining SSH Access as Robin
+<div align="justify">
 
 After identifying the valid credentials through the password audit, the Secure Shell (SSH) service was used to establish a remote connection to the Bluemoon target machine.
 
@@ -498,17 +552,22 @@ This step demonstrated that the credentials discovered through the password audi
   <em><strong>Figure 19: Successfully Gaining SSH Access to Bluemoon</strong></em>
 </p>
 
+</div>
 
 # 6.0 Privilege Escalation
-
+<div align="justify">
+  
 Privilege escalation is the process of obtaining higher privileges or permissions after gaining initial access to a system. In this practical exercise, the initial SSH connection provided access to the Bluemoon machine using the Robin account.
 
 Further investigation revealed a sudo misconfiguration that allowed Robin to execute a specific script with Jerry's privileges without entering a password. The feedback script also contained an insecure command execution statement that executed the input provided by the user.
 
 By combining these two weaknesses, commands could be executed with Jerry's privileges instead of Robin's. This provided an opportunity to investigate further privilege escalation possibilities on the target machine.
 
+</div>
+  
 ## 6.1 Checking the Current User
-
+<div align="justify">
+  
 After successfully gaining SSH access to the Bluemoon machine, several commands were executed to identify the current user and examine the account's privileges.
 
 First, the `whoami` command was used to check the currently logged-in username. The output displayed `robin`, confirming that the SSH session was operating under the Robin account.
@@ -526,8 +585,11 @@ Based on these results, it was confirmed that the initial SSH access was obtaine
   <em><strong>Figure 20: Identifying the Current User and Group Information</strong></em>
 </p>
 
-## 6.2 Identifying Sudo Permissions
+</div>
 
+## 6.2 Identifying Sudo Permissions
+<div align="justify">
+  
 After checking the current user account, the `sudo -l` command was executed to identify which commands Robin was permitted to run with elevated privileges using sudo.
 
 The output revealed that Robin was allowed to execute the following script as the user Jerry without requiring a password:
@@ -547,9 +609,11 @@ The `NOPASSWD` option means that password authentication is not required when Ro
   <em><strong>Figure 21: Identifying Sudo Permissions for the Robin Account</strong></em>
 </p>
 
+</div>
 
 ## 6.3 Inspecting the feedback.sh Script
-
+<div align="justify">
+  
 Before executing the script, its file permissions were checked using the following command:
 
 ```bash
@@ -583,9 +647,11 @@ The combination of the insecure command execution statement and the sudo permiss
   <em><strong>Figure 22: Examining the Feedback Script and Its Permissions</strong></em>
 </p>
 
+</div>
 
 ## 6.4 Exploiting the Sudo Misconfiguration
-
+<div align="justify">
+  
 To verify the security weakness identified in the `feedback.sh` script, it was executed using the following command:
 
 ```bash
@@ -619,9 +685,11 @@ The result confirmed successful privilege escalation from Robin to Jerry through
   <em><strong>Figure 23: Successfully Escalating Privileges from Robin to Jerry</strong></em>
 </p>
 
+</div>
 
 # 7.0 Docker-Based Privilege Escalation Investigation
-
+<div align="justify">
+  
 After obtaining Jerry's privileges, further investigation was conducted to identify whether the account had access to other privileged resources. The previous `id` command output revealed that Jerry belonged to the Docker group.
 
 Docker is a containerization platform that allows applications to run in isolated environments. However, access to the Docker daemon can be dangerous because it provides extensive control over containers and their configurations.
@@ -630,8 +698,11 @@ Further investigation revealed that an existing Alpine Docker container was conf
 
 Root privileges were confirmed inside the Alpine container. By using the mounted host filesystem, the User-2 Flag and Root Flag were successfully retrieved from the Bluemoon machine.
 
-## 7.1 Checking Docker Availability
+</div>
 
+## 7.1 Checking Docker Availability
+<div align="justify">
+  
 After successfully obtaining Jerry's privileges, the availability of Docker on the Bluemoon machine was checked using the following command:
 
 ```bash
@@ -649,9 +720,11 @@ This finding indicated that Docker was available for further investigation. Sinc
   <em><strong>Figure 24: Checking Docker Availability and Permissions</strong></em>
 </p>
 
+</div>
 
 ## 7.2 Investigating Docker Permissions
-
+<div align="justify">
+  
 Next, the `docker ps -a` command was initially executed from the Robin SSH session to check the available Docker containers. However, the command returned a permission-denied error because Robin did not have permission to access the Docker daemon.
 
 To investigate this issue, the following command was used to check the Docker socket permissions:
@@ -673,8 +746,11 @@ Therefore, Docker commands could be executed using Jerry's privileges through th
   <em><strong>Figure 25: Investigating Existing Docker Container Permissions</strong></em>
 </p>
 
-## 7.3 Listing Available Docker Containers
+</div>
 
+## 7.3 Listing Available Docker Containers
+<div align="justify">
+  
 After confirming that Jerry had Docker group membership, the feedback script was executed again to run Docker commands using Jerry's privileges.
 
 The following command was entered as feedback:
@@ -706,8 +782,11 @@ The container information is shown in the following table:
   <em><strong>Figure 26: Identifying Existing Docker Containers Using docker ps -a</strong></em>
 </p>
 
-## 7.4 Inspecting the Docker Container Configuration
+</div>
 
+## 7.4 Inspecting the Docker Container Configuration
+<div align="justify">
+  
 After discovering the existing container, the following command was used to examine its configuration:
 
 ```bash
@@ -749,10 +828,11 @@ This was a serious security misconfiguration because it exposed the host filesys
   <em><strong>Figure 27: Inspecting the Existing Docker Container Configuration</strong></em>
 </p>
 
-
+</div>
 
 ## 7.5 Obtaining Root Access Through Docker and Chroot
-
+<div align="justify">
+  
 After successfully escalating privileges from Robin to Jerry, the next step was to investigate the Docker environment and determine whether it could be used to access the Bluemoon host filesystem. This process involved examining the vulnerable feedback script, identifying the existing Docker container, investigating its configuration and accessing the host filesystem through an insecure bind mount.
 
 ### Step 1: Verifying Robin's Sudo Permissions
@@ -1078,9 +1158,11 @@ Therefore, the result demonstrated root access through a chroot environment usin
   <em><strong>Figure 45: Verifying Root Access and the Bluemoon Host Filesystem Through Chroot</strong></em>
 </p>
 
+</div>
 
 ## 7.6 Retrieving the User-2 Flag
-
+<div align="justify">
+  
 After confirming access to the Bluemoon host filesystem through the `/mnt` directory, the `/mnt/home` directory was examined using the following command:
 
 ```bash
@@ -1129,8 +1211,11 @@ This confirmed that the User-2 Flag was successfully retrieved from Jerry's home
   <em><strong>Figure 31: Successfully Retrieving the User-2 Flag</strong></em>
 </p>
 
-## 7.7 Retrieving the Root Flag
+</div>
 
+## 7.7 Retrieving the Root Flag
+<div align="justify">
+  
 After successfully retrieving the User-2 Flag, the Bluemoon host's root directory was examined through the mounted filesystem.
 
 The following command was used to list the contents of the root user's home directory:
@@ -1160,8 +1245,11 @@ The finding demonstrated the security risk of allowing an accessible Docker cont
   <em><strong>Figure 32: Successfully Retrieving the Bluemoon Root Flag</strong></em>
 </p>
 
-## 8.0 Maintaining Access
+</div>
 
+## 8.0 Maintaining Access
+<div align="justify">
+  
 Maintaining access refers to techniques that allow an attacker to retain access to a compromised system after successfully gaining initial access. In this practical exercise, no backdoor, unauthorized user account or persistence mechanism was installed. Instead, the previously discovered Robin credentials were used to reconnect to the Bluemoon machine through SSH.
 
 The `whoami` and `hostname` commands were executed to verify the authenticated user and target machine. The results confirmed that remote access was still possible using the Robin account. This demonstrated that the compromised account could be accessed again through SSH.
@@ -1173,9 +1261,11 @@ The `whoami` and `hostname` commands were executed to verify the authenticated u
   <em><strong>Figure 33 : Verifying the Existing SSH Access to Bluemoon</strong></em>
 </p>
 
+</div>
 
 ## 9.0 Covering Tracks
-
+<div align="justify">
+  
 Covering tracks refers to techniques used by attackers to hide evidence of their activities after gaining unauthorized access to a system. These techniques may involve modifying system logs, deleting command history, removing temporary files or altering audit records to make it more difficult for system administrators to identify suspicious activities.
 
 During this practical exercise, the activities performed on the Bluemoon target machine were documented through terminal outputs and screenshots. No system logs, command history or audit records were intentionally modified or deleted. This approach ensured that the evidence collected during the vulnerability assessment remained available for documentation and verification.
@@ -1184,8 +1274,10 @@ The investigation demonstrated several security weaknesses, including the comman
 
 Furthermore, preserving system logs and command history is important during security assessments because these records can help administrators identify unauthorized access, investigate security incidents and understand the activities performed on a compromised system.
 
+</div>
 
 # 10.0 Conclusion
+<div align="justify">
 
 In conclusion, this practical exercise successfully demonstrated the process of conducting system hacking on the Bluemoon (2021) vulnerable machine. The exercise began with reconnaissance and information gathering using tools such as Nmap and Gobuster to identify open ports, running services, and hidden directories. Further investigation of the exposed information led to the discovery of FTP credentials, which were used to obtain initial access to the target machine through SSH as the Robin user.
 
@@ -1194,6 +1286,8 @@ The privilege escalation process was then investigated by examining the permissi
 The exercise also involved retrieving the User-2 and Root Flags to verify the successful completion of the practical tasks. In addition, the concepts of maintaining access and covering tracks were examined. Existing SSH credentials were used to demonstrate continued access, while no system logs or history files were modified or deleted during the exercise.
 
 Overall, this practical exercise provided valuable hands-on experience in identifying vulnerabilities, gaining initial access, investigating privilege escalation techniques, and understanding the security risks associated with insecure script execution and Docker configuration. It also highlighted the importance of applying proper access controls, validating user input, restricting Docker permissions, and securing container configurations to prevent unauthorized access to sensitive host resources.
+
+</div>
 
 ## 11.0 References
 
