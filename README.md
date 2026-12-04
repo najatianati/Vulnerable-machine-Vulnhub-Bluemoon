@@ -40,5 +40,5 @@ This repository contains the system hacking documentation for the **Bluemoon (20
 
 Read the complete step-by-step report with inline screenshots directly in Markdown:
 
-**[Full Lab 2 Report (`Bluemoon-System-Hacking-Report_3.md`)](./Bluemoon-System-Hacking-Report.md)**
+**[Full Lab 2 Report (`Bluemoon-System-Hacking-Report.md`)](./Bluemoon-System-Hacking-Report.md)**
 ```
