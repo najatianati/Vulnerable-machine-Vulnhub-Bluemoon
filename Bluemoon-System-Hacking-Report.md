@@ -14,15 +14,13 @@ The objectives of this practical exercise are:
 
 1. To set up Kali Linux and the Bluemoon (2021) vulnerable machine using Oracle VirtualBox.
 2. To configure an isolated Host-Only network for communication between both virtual machines.
-3. To perform reconnaissance and scanning to identify open ports and services.
+3. To perform reconnaissance and scanning to identify open ports and running services.
 4. To identify hidden information and discover credentials from the target machine.
 5. To gain initial access to the target machine through SSH.
 6. To investigate privilege escalation from the Robin account to the Jerry account.
-7. To identify Docker misconfigurations that could expose the host filesystem.
-8. To investigate how maintaining access and covering tracks are addressed in system hacking.
-9. To document the identified vulnerabilities and recommend appropriate security improvements.
-10. To investigate Docker-based privilege escalation and obtain access to the target machine's root filesystem.
-11. To retrieve the User-2 and Root flags as evidence of successful exploitation.
+7. To investigate Docker misconfigurations and obtain access to the Bluemoon host filesystem.
+8. To understand the concepts of maintaining access and covering tracks during system hacking.
+9. To retrieve the User-2 and Root Flags and document the identified vulnerabilities with appropriate security recommendations.
 
 
 # 2.0 Lab Environment and Requirements
@@ -129,7 +127,7 @@ This configuration ensured that both virtual machines were connected to the same
   <em><strong>Figure 4: Configuring the Host-Only Network Adapter</strong></em>
 </p>
 
-## 3.2 Connecting Kali Linux to the Host-Only Network
+## 3.1 Connecting Kali Linux to the Host-Only Network
 
 After configuring the Host-Only network, the network adapter of the Kali Linux virtual machine was configured in Oracle VirtualBox.
 
@@ -144,7 +142,7 @@ After starting Kali Linux, the terminal was opened to check its assigned IP addr
   <em><strong>Figure 5: Verifying the Kali Linux IP Address</strong></em>
 </p>
 
-## 3.3 Connecting Bluemoon to the Host-Only Network
+## 3.2 Connecting Bluemoon to the Host-Only Network
 
 The same network configuration was applied to the Bluemoon virtual machine through Oracle VirtualBox.
 
@@ -161,7 +159,7 @@ After starting the Bluemoon virtual machine, its assigned IP address was checked
 </p>
 
 
-## 3.4 Verifying the Network Connection
+## 3.3 Verifying the Network Connection
 
 After configuring both virtual machines, their assigned IP addresses were checked to confirm that they were connected to the same Host-Only network.
 
@@ -752,79 +750,328 @@ This was a serious security misconfiguration because it exposed the host filesys
 </p>
 
 
-## 7.5 Accessing the Existing Docker Container
 
-To investigate the container further, the following command was executed through the feedback script using Jerry's privileges:
+## 7.5 Obtaining Root Access Through Docker and Chroot
+
+After successfully escalating privileges from Robin to Jerry, the next step was to investigate the Docker environment and determine whether it could be used to access the Bluemoon host filesystem. This process involved examining the vulnerable feedback script, identifying the existing Docker container, investigating its configuration and accessing the host filesystem through an insecure bind mount.
+
+### Step 1: Verifying Robin's Sudo Permissions
+
+First, the permissions of the `feedback.sh` script were examined using the following command:
 
 ```bash
-docker start -ai suspicious_lamport
+ls -l /home/robin/project/feedback.sh
 ```
 
-This command started the existing Alpine container and opened an interactive terminal session.
+The output showed that the script was executable. Next, the `sudo -l` command was executed to identify the commands Robin was permitted to run with elevated privileges.
 
-After the container started, the terminal prompt changed to `/ #`, indicating that the user was inside the Alpine Linux container.
+```bash
+sudo -l
+```
 
-The `id` command was then executed to check the current user identity:
+The output revealed that Robin could execute `/home/robin/project/feedback.sh` as the user Jerry without requiring a password. This permission provided an opportunity to investigate whether the script could be misused to execute commands with Jerry's privileges.
+
+<p align="center">
+  <img src="images/Figure-34.png" alt="Robin sudo permission to execute feedback script as Jerry">
+</p>
+<p align="center">
+  <em><strong>Figure 34: Verifying Robin's Sudo Permission to Execute the Feedback Script as Jerry</strong></em>
+</p>
+
+### Step 2: Inspecting the Feedback Script
+
+Next, the contents of the `feedback.sh` script were examined to understand how it processed user input.
+
+```bash
+cat /home/robin/project/feedback.sh
+```
+
+The script requested the user's name and feedback. However, the feedback variable was executed directly as a command through the following statement:
+
+```bash
+$feedback 2>/dev/null
+```
+
+This was identified as a command injection vulnerability because user-supplied input was executed as a shell command without proper validation or sanitisation. As a result, an attacker could potentially execute commands with the privileges of the account running the script.
+
+<p align="center">
+  <img src="images/Figure-35.png" alt="Feedback script showing command injection vulnerability">
+</p>
+<p align="center">
+  <em><strong>Figure 35: Inspecting the Feedback Script and Identifying the Command Injection Vulnerability</strong></em>
+</p>
+
+### Step 3: Escalating Privileges from Robin to Jerry
+
+To verify the vulnerability, the feedback script was executed as Jerry using the following command:
+
+```bash
+sudo -u jerry /home/robin/project/feedback.sh
+```
+
+When prompted to enter feedback, the `id` command was supplied as the input.
 
 ```bash
 id
 ```
 
-The output showed `uid=0(root)`, confirming that root privileges were available inside the Alpine container.
+The output showed:
 
-Although this did not provide a direct root shell on the Debian host, the container's root privileges combined with the read-write bind mount created a way to access the host filesystem.
-
-
- <p align="center">
-  <img src="images/Figure-23.png" alt="Bluemoon Virtual Machine">
-</p>
-<p align="center">
-  <p align="center">
-  <img src="images/Figure-28.png" alt="Bluemoon Virtual Machine">
-</p>
-<p align="center">
-  <em><strong>Figure 28: Accessing the Existing Alpine Docker Container</strong></em>
-</p>
-
-
-## 7.6 Verifying Access to the Host Filesystem
-
-After entering the Alpine container, the following command was executed to examine the mounted directory:
-
-```bash
-ls /mnt
+```text
+uid=1002(jerry) gid=1002(jerry) groups=1002(jerry),114(docker)
 ```
 
-The output displayed several directories commonly found in a Linux root filesystem, such as `bin`, `boot`, `etc`, `home`, `root`, `usr` and `var`.
+This confirmed that the command was successfully executed with Jerry's privileges. The output also revealed that Jerry belonged to the `docker` group, which became important for the subsequent Docker privilege escalation investigation.
 
-To confirm that the mounted filesystem belonged to the Bluemoon machine, the following command was used:
+<p align="center">
+  <img src="images/Figure-36.png" alt="Successful command execution with Jerry privileges">
+</p>
+<p align="center">
+  <em><strong>Figure 36: Successfully Executing a Command with Jerry's Privileges Through the Feedback Script</strong></em>
+</p>
+
+### Step 4: Identifying the Existing Docker Container
+
+After obtaining Jerry's privileges, the next step was to investigate the available Docker containers. The following command was executed through the feedback script:
+
+```bash
+docker ps -a
+```
+
+The output revealed an existing Alpine Linux container with the following details:
+
+- Container ID: `21474b9931f0`
+- Image: `alpine`
+- Container name: `suspicious_lamport`
+- Status: Exited
+
+The discovery of an existing container provided an opportunity to investigate its configuration and determine whether it contained any insecure settings.
+
+<p align="center">
+  <img src="images/Figure-37.png" alt="Existing Alpine Linux Docker container">
+</p>
+<p align="center">
+  <em><strong>Figure 37: Identifying the Existing Alpine Linux Docker Container</strong></em>
+</p>
+
+### Step 5: Inspecting the Docker Container Configuration
+
+Next, the configuration of the existing container was examined using the following command:
+
+```bash
+docker inspect suspicious_lamport
+```
+
+The inspection revealed that the root directory of the Bluemoon host system (`/`) was mounted to the `/mnt` directory inside the Docker container.
+
+The relevant configuration was:
+
+```json
+"Binds": [
+    "/:/mnt"
+]
+```
+
+The mount information also confirmed the following details:
+
+```json
+"Source": "/",
+"Destination": "/mnt",
+"RW": true
+```
+
+The `Source` value indicated that the host root filesystem was being mounted, while the `Destination` value showed that it was accessible through `/mnt` inside the container. The `RW: true` setting confirmed that the mount allowed read-and-write access.
+
+This configuration represented a serious security risk because it allowed processes inside the container to access and potentially modify files belonging to the Bluemoon host system.
+
+<p align="center">
+  <img src="images/Figure-38.png" alt="Docker read and write host filesystem bind mount">
+</p>
+<p align="center">
+  <em><strong>Figure 38: Identifying the Read-and-Write Host Filesystem Bind Mount in the Docker Container</strong></em>
+</p>
+
+### Step 6: Starting the Alpine Linux Container
+
+After identifying the insecure bind mount, the existing Alpine Linux container was started using the following command:
+
+```bash
+docker start -ai suspicious_lamport
+```
+
+Once the container started successfully, a command prompt appeared, allowing commands to be executed inside the Alpine environment.
+
+To verify the current user and privileges, the following commands were executed:
+
+```bash
+whoami
+id
+hostname
+```
+
+The `whoami` command returned `root`, while the `id` command confirmed that the current user had `uid=0(root)`. This demonstrated that root privileges had been obtained inside the Alpine Linux Docker container.
+
+<p align="center">
+  <img src="images/Figure-39.png" alt="Root privileges inside Alpine Linux Docker container">
+</p>
+<p align="center">
+  <em><strong>Figure 39: Verifying Root Privileges Inside the Alpine Linux Docker Container</strong></em>
+</p>
+
+### Step 7: Accessing the Bluemoon Host Filesystem
+
+After obtaining root privileges inside the Alpine container, the next step was to examine the mounted host filesystem.
+
+The following command was executed:
+
+```bash
+ls -la /mnt
+```
+
+The output displayed several system directories, including:
+
+- `/boot`
+- `/dev`
+- `/etc`
+- `/home`
+- `/root`
+- `/usr`
+- `/var`
+
+These directories indicated that the Bluemoon host root filesystem was accessible through the Docker bind mount.
+
+<p align="center">
+  <img src="images/Figure-40.png" alt="Bluemoon host filesystem accessed through Docker bind mount">
+</p>
+<p align="center">
+  <em><strong>Figure 40: Listing the Bluemoon Host Filesystem Through the Docker Bind Mount</strong></em>
+</p>
+
+### Step 8: Examining the Bluemoon Host Configuration Files
+
+To further investigate the mounted filesystem, the `/mnt/etc` directory was examined using the following command:
+
+```bash
+ls -la /mnt/etc
+```
+
+The output displayed several important system configuration files, including `hostname`, `passwd`, `shadow` and `os-release`.
+
+These files are important because they contain information related to the host system's identity, user accounts, authentication configuration and operating system details.
+
+<p align="center">
+  <img src="images/Figure-41.png" alt="Bluemoon host configuration directory">
+</p>
+<p align="center">
+  <em><strong>Figure 41: Inspecting the Bluemoon Host Configuration Directory</strong></em>
+</p>
+
+### Step 9: Verifying the Bluemoon Hostname
+
+To confirm that the mounted filesystem belonged to the Bluemoon target machine, the hostname configuration file was examined.
 
 ```bash
 cat /mnt/etc/hostname
 ```
 
-The output displayed `BlueMoon`, confirming the hostname of the target machine.
+The output returned:
 
-Next, the following command was executed to identify the operating system:
+```text
+BlueMoon
+```
+
+This confirmed that the mounted filesystem contained the hostname configuration of the Bluemoon host rather than the Alpine container.
+
+<p align="center">
+  <img src="images/Figure-42.png" alt="Bluemoon hostname verification">
+</p>
+<p align="center">
+  <em><strong>Figure 42: Verifying the Bluemoon Hostname Through the Mounted Filesystem</strong></em>
+</p>
+
+### Step 10: Identifying the Bluemoon Host Operating System
+
+The operating system information was then examined using the following commands:
 
 ```bash
 cat /mnt/etc/os-release
+cat /mnt/etc/debian_version
 ```
 
-The output identified the operating system as Debian GNU/Linux 10 (Buster).
+The output identified the host operating system as Debian GNU/Linux 10 (Buster). The Debian version file also returned `10.8`.
 
-These results confirmed that the Alpine container had access to the actual Bluemoon host filesystem through the `/mnt` directory.
+This further confirmed that the mounted filesystem belonged to the Bluemoon host system, which was running Debian GNU/Linux 10.8.
 
-Although root access was confirmed inside the Alpine container rather than through a direct root login to Debian, the read-write bind mount exposed the host filesystem and created a serious privilege escalation risk.
-
-  <p align="center">
-  <img src="images/Figure-29.png" alt="Bluemoon Virtual Machine">
+<p align="center">
+  <img src="images/Figure-43.png" alt="Bluemoon Debian GNU Linux 10.8 operating system information">
 </p>
 <p align="center">
-  <em><strong>Figure 29: Verifying Root Privileges Inside the Alpine Container and Access to the Host Filesystem</strong></em>
+  <em><strong>Figure 43: Identifying the Bluemoon Host Operating System as Debian GNU/Linux 10.8</strong></em>
 </p>
 
-## 7.7 Retrieving the User-2 Flag
+### Step 11: Obtaining a Root Shell Through Chroot
+
+After verifying that the Bluemoon host filesystem was accessible through the Docker bind mount, an additional step was performed to obtain a shell using the mounted host filesystem as the root directory.
+
+First, the availability of the Bash shell and the `chroot` command was checked.
+
+```bash
+ls -l /mnt/bin/bash
+command -v chroot
+```
+
+The output confirmed that both were available. Therefore, the following command was executed:
+
+```bash
+chroot /mnt /bin/bash
+```
+
+The `chroot` command changed the apparent root directory of the current process to `/mnt` and started a new Bash shell using the Bluemoon host filesystem.
+
+After the command was executed successfully, the terminal displayed a new root shell prompt.
+
+<p align="center">
+  <img src="images/Figure-44.png" alt="Obtaining a root shell through chroot">
+</p>
+<p align="center">
+  <em><strong>Figure 44: Obtaining a Root Shell Through Chroot</strong></em>
+</p>
+
+### Step 12: Verifying Root Access and the Bluemoon Host Filesystem
+
+After entering the chroot environment, several commands were executed to verify the current user privileges, hostname, operating system and filesystem location.
+
+```bash
+whoami
+id
+hostname
+cat /etc/hostname
+cat /etc/os-release
+pwd
+```
+
+The results confirmed the following:
+
+1. The `whoami` command returned `root`, confirming the current user identity.
+2. The `id` command displayed `uid=0(root)`, confirming root-level user privileges.
+3. The `hostname` command returned `21474b9931f0`, which was the Alpine container ID.
+4. The `cat /etc/hostname` command returned `BlueMoon`, confirming that the chroot environment was accessing the Bluemoon host's hostname configuration.
+5. The `cat /etc/os-release` command identified the operating system as Debian GNU/Linux 10 (Buster).
+6. The `pwd` command returned `/`, confirming that the Bluemoon filesystem was the root directory of the chroot environment.
+
+Although the chroot environment provided root-level access to the Bluemoon host filesystem, the hostname remained associated with the Alpine container. This is because `chroot` changes the filesystem root but does not automatically change the process's other namespaces.
+
+Therefore, the result demonstrated root access through a chroot environment using the Bluemoon host filesystem, rather than a confirmed complete escape from the Docker container.
+
+<p align="center">
+  <img src="images/Figure-45.png" alt="Verifying root access and Bluemoon host filesystem through chroot">
+</p>
+<p align="center">
+  <em><strong>Figure 45: Verifying Root Access and the Bluemoon Host Filesystem Through Chroot</strong></em>
+</p>
+
+
+## 7.6 Retrieving the User-2 Flag
 
 After confirming access to the Bluemoon host filesystem through the `/mnt` directory, the `/mnt/home` directory was examined using the following command:
 
@@ -874,7 +1121,7 @@ This confirmed that the User-2 Flag was successfully retrieved from Jerry's home
   <em><strong>Figure 31: Successfully Retrieving the User-2 Flag</strong></em>
 </p>
 
-## 7.8 Retrieving the Root Flag
+## 7.7 Retrieving the Root Flag
 
 After successfully retrieving the User-2 Flag, the Bluemoon host's root directory was examined through the mounted filesystem.
 
@@ -918,21 +1165,27 @@ The `whoami` and `hostname` commands were executed to verify the authenticated u
   <em><strong>Figure 33 : Verifying the Existing SSH Access to Bluemoon</strong></em>
 </p>
 
-## 10.0 Conclusion
 
-In conclusion, this practical exercise provided an opportunity to understand the different stages involved in system hacking using the Bluemoon (2021) vulnerable machine.
+## 9.0 Covering Tracks
 
-The exercise began by setting up Kali Linux and Bluemoon in Oracle VirtualBox and configuring an isolated Host-Only network. Reconnaissance and scanning were then performed using Nmap and Gobuster to identify open ports, running services and hidden website directories.
+Covering tracks refers to techniques used by attackers to hide evidence of their activities after gaining unauthorized access to a system. These techniques may involve modifying system logs, deleting command history, removing temporary files or altering audit records to make it more difficult for system administrators to identify suspicious activities.
 
-During the investigation, a hidden webpage was discovered containing a QR code that exposed FTP credentials. These credentials provided access to the FTP service, where additional information and a password list were obtained. Hydra was subsequently used to identify a valid password for the Robin account, allowing successful SSH access to the target machine.
+During this practical exercise, the activities performed on the Bluemoon target machine were documented through terminal outputs and screenshots. No system logs, command history or audit records were intentionally modified or deleted. This approach ensured that the evidence collected during the vulnerability assessment remained available for documentation and verification.
 
-Further investigation revealed that Robin could execute the feedback.sh script as Jerry through a sudo configuration. The script contained an unsafe command execution operation, which allowed commands to be executed with Jerry's privileges.
+The investigation demonstrated several security weaknesses, including the command injection vulnerability in the `feedback.sh` script, excessive Docker group privileges and an insecure read-and-write bind mount that exposed the Bluemoon host filesystem. These findings highlighted the importance of maintaining proper system logging and monitoring to detect suspicious activities and potential privilege escalation attempts.
 
-The investigation then identified that Jerry belonged to the Docker group. An existing Alpine container was discovered with the entire Debian host root filesystem mounted at /mnt with read-write permissions. Root access inside the container and access to the actual Bluemoon host filesystem were successfully verified. Through this access, both the User-2 Flag and Root Flag were successfully retrieved.
+Furthermore, preserving system logs and command history is important during security assessments because these records can help administrators identify unauthorized access, investigate security incidents and understand the activities performed on a compromised system.
 
-For the maintaining access stage, the previously discovered Robin credentials were used to reconnect to the Bluemoon machine through SSH. No additional persistence mechanism or backdoor was installed during the exercise.
 
-Overall, this practical exercise demonstrated how multiple security weaknesses can be connected to create a serious security risk. It also highlighted the importance of strong authentication, secure script development, proper privilege management, Docker security and effective system monitoring.
+# 10.0 Conclusion
+
+In conclusion, this practical exercise successfully demonstrated the process of conducting system hacking on the Bluemoon (2021) vulnerable machine. The exercise began with reconnaissance and information gathering using tools such as Nmap and Gobuster to identify open ports, running services, and hidden directories. Further investigation of the exposed information led to the discovery of FTP credentials, which were used to obtain initial access to the target machine through SSH as the Robin user.
+
+The privilege escalation process was then investigated by examining the permissions and functionality of the `feedback.sh` script. A command injection vulnerability was identified, allowing commands to be executed with Jerry's privileges. Further investigation revealed that Jerry belonged to the Docker group and could interact with an existing Alpine Linux container that had a read-and-write bind mount of the host filesystem. By using the `chroot` command with the mounted Bluemoon filesystem, root-level access to the host filesystem was successfully demonstrated.
+
+The exercise also involved retrieving the User-2 and Root Flags to verify the successful completion of the practical tasks. In addition, the concepts of maintaining access and covering tracks were examined. Existing SSH credentials were used to demonstrate continued access, while no system logs or history files were modified or deleted during the exercise.
+
+Overall, this practical exercise provided valuable hands-on experience in identifying vulnerabilities, gaining initial access, investigating privilege escalation techniques, and understanding the security risks associated with insecure script execution and Docker configuration. It also highlighted the importance of applying proper access controls, validating user input, restricting Docker permissions, and securing container configurations to prevent unauthorized access to sensitive host resources.
 
 ## 11.0 References
 
