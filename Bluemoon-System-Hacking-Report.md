@@ -885,8 +885,13 @@ The `Source` value indicated that the host root filesystem was being mounted, wh
 This configuration represented a serious security risk because it allowed processes inside the container to access and potentially modify files belonging to the Bluemoon host system.
 
 <p align="center">
-  <img src="images/Figure-38.png" alt="Docker read and write host filesystem bind mount">
+  <img src="images/Figure-38.png" alt="Docker host filesystem bind mount - image 1">
+  <img src="images/Figure-38-i.png" alt="Docker host filesystem bind mount - image 2">
+  <img src="images/Figure-38-ii.png" alt="Docker host filesystem bind mount - image 3">
+  <img src="images/Figure-38-iii.png" alt="Docker host filesystem bind mount - image 4">
+  <img src="images/Figure-38-iv.png" alt="Docker host filesystem bind mount - image 5">
 </p>
+
 <p align="center">
   <em><strong>Figure 38: Identifying the Read-and-Write Host Filesystem Bind Mount in the Docker Container</strong></em>
 </p>
@@ -960,8 +965,11 @@ The output displayed several important system configuration files, including `ho
 These files are important because they contain information related to the host system's identity, user accounts, authentication configuration and operating system details.
 
 <p align="center">
-  <img src="images/Figure-41.png" alt="Bluemoon host configuration directory">
+  <img src="images/Figure-41.png" alt="Bluemoon host configuration directory - image 1">
+  <img src="images/Figure-41-i.png" alt="Bluemoon host configuration directory - image 2">
+  <img src="images/Figure-41-ii.png" alt="Bluemoon host configuration directory - image 3">
 </p>
+
 <p align="center">
   <em><strong>Figure 41: Inspecting the Bluemoon Host Configuration Directory</strong></em>
 </p>
